@@ -23,6 +23,11 @@ class TestMemory(unittest.TestCase):
         m = memory()
         errors = m.load(["ZZ: 2005"]) 
         self.assertEqual(len(errors) , 1) 
-        self.assertIn("1" , errors[0])  
+        self.assertIn("1" , errors[0])
+    def test_uzerine_yaz(self):
+        m = memory()
+        m.write(0, 1)
+        m.write(0, 2)
+        self.assertEqual(m.read(0), 2)       
 if __name__ == "__main__":
     unittest.main() 
