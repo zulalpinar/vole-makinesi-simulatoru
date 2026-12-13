@@ -30,3 +30,7 @@ if "--start" in sys.argv:
         sys.exit()     
 
 print("Yükleme başarılı")
+print("OUTPUT:")
+if trace:
+    print("TRACE:")
+print("FINAL STATE:")    
