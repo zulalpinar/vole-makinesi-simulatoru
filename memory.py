@@ -20,12 +20,12 @@ class memory:
                 continue
             parts=line.split(":")
             if len (parts) != 2:
-                errors.append("Satır:iki nokta geçersiz")
+                errors.append(f"Satır{number}:iki nokta geçersiz")
                 continue
             addr_text = parts[0].strip()
             val_text = parts[1].strip()
             if len(addr_text) != 2 or len(val_text) not in (2,4):
-                errors.append("Satır:Adres veya değer uzunluğu geçersiz")
+                errors.append(f"Satır{number}:Adres veya değer uzunluğu geçersiz")
                 continue
             try :
                 addr = int(addr_text,16)
@@ -36,7 +36,6 @@ class memory:
                     self.write(addr,int(val_text[0:2],16))
                     self.write(addr + 1 , int(val_text[2:4],16))
             except ValueError:
-                errors.append("Satır:Ondalıklı sayı geçersiz")
+                errors.append(f"Satır{number}:Ondalıklı sayı geçersiz")
                 continue
         return errors                    
-
