@@ -12,3 +12,31 @@ class memory:
         if val < 0 or val > 255:
             raise ValueError("Geçersiz değer")
         self.cells[addr] = val
+    def load (self,lines):
+        errors = []
+        for number , line in enumerate (lines,1):
+            line = line.split(";")[0].strip()
+            if not line:
+                continue
+            parts=line.split(":")
+            if len (parts) != 2:
+                errors.append("Satır:iki nokta geçersiz")
+                continue
+            addr_text = parts[0].strip()
+            val_text = parts[1].strip()
+            if len(addr_text) != 2 or len(val_text) not in (2,4):
+                errors.append("Satır:Adres veya değer uzunluğu geçersiz")
+                continue
+            try :
+                addr = int(addr_text,16)
+                value = int(val_text,16)
+                if len(val_text) == 2:
+                    self.write(addr,value)
+                else:
+                    self.write(addr,int(val_text[0:2],16))
+                    self.write(addr + 1 , int(val_text[2:4],16))
+            except ValueError:
+                errors.append("Satır:Ondalıklı sayı geçersiz")
+                continue
+        return errors                    
+
