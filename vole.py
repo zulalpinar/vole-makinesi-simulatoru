@@ -35,6 +35,8 @@ print("OUTPUT:")
 print(f"{reason} at PC={stop_pc:02X} after {steps} steps")
 if trace:
     print("TRACE:")
+    for line in trace_lines:
+        print(line)
 print("FINAL STATE:")    
 print(f"PC={stop_pc:02X}")
 for i in range(16):
