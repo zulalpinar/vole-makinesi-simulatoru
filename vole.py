@@ -1,5 +1,6 @@
 import sys 
 from memory import memory
+import cpu
 if len(sys.argv) < 2:
     print("Kullanım: py vole.py prgram.txt")
     sys.exit()
@@ -29,8 +30,12 @@ if "--start" in sys.argv:
         print("Geçersiz başlangım adresi")
         sys.exit()     
 
-print("Yükleme başarılı")
+reason,stop_pc,steps,trace_lines,regs = cpu.run(mem,start)
 print("OUTPUT:")
+print(f"{reason} at PC={stop_pc:02X} after {steps} steps")
 if trace:
     print("TRACE:")
 print("FINAL STATE:")    
+print(f"PC={stop_pc:02X}")
+for i in range(16):
+    print(f"R{i:X} = {regs[i]:02X}")
