@@ -199,8 +199,8 @@ def run(memory, start=0):
             b = b if b < 128 else b - 256
             sonuc = sonuc if sonuc < 128 else sonuc - 256
 
-            if (a >= 0 and b >= 0 and sonuc < 0) or (a < 0 and b < 0 and sonuc >= 0):
-                tasma = True
+        if (a >= 0 and b >= 0 and sonuc < 0) or (a < 0 and b < 0 and sonuc >= 0):
+            tasma = True
 
         tasma_bilgisi = " | OVERFLOW" if tasma else "" 
 
@@ -211,3 +211,19 @@ def run(memory, start=0):
             return "HALT", komut_adresi, step_count, trace, registers.copy()
         if step_count >= 1000:
             return "STEP LIMIT REACHED", komut_adresi, step_count, trace, registers.copy()
+        
+        
+
+
+
+
+
+    
+
+        
+
+
+
+
+            
+            
