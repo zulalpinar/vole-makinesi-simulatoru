@@ -29,15 +29,19 @@ if "--start" in sys.argv:
     if start <0 or start > 255:
         print("Geçersiz başlangım adresi")
         sys.exit()     
-
+before_mem=mem.cells.copy()
 reason,stop_pc,steps,trace_lines,regs = cpu.run(mem,start)
 print("OUTPUT:")
-print(f"{reason} at PC={stop_pc:02X} after {steps} steps")
+
 if trace:
     print("TRACE:")
     for line in trace_lines:
         print(line)
-print("FINAL STATE:")    
-print(f"PC={stop_pc:02X}")
+print("FINAL STATE:")
+print(f"{reason} at PC={stop_pc:02X} after {steps} steps")
 for i in range(16):
     print(f"R{i:X} = {regs[i]:02X}")
+
+for addr in range(256):
+    if mem.cells[addr] !=before_mem[addr]:
+        print(f"MEM[{addr:02X}]={mem.cells[addr]:02X}")
