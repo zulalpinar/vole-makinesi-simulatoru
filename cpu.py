@@ -130,13 +130,7 @@ def decode(ir, memory):
         elif x == 2:
             outputs.append(chr(val))
         elif x == 3:
-            #float8.py dosyasındaki çevirme fonksiyonunu  çağırır
-            if hasattr(float8,"decode"):
-                outputs.append(str(float8.decode(val)))
-            elif hasattr(float8,"to_float"):
-                outputs.append(str(float8.to_float(val)))
-            else:
-                outputs.append(str(float8.float8_to_float(val)))
+            outputs.append(str(float8.to_float(val)))
         else:
             return "INVALID INSTRUCTION"                              
     
