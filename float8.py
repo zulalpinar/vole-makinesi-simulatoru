@@ -1,5 +1,5 @@
 class FloatOverflow(Exception):
-   
+    pass
 
 MIN_EXP = -4
 MAX_EXP = 3
