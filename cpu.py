@@ -4,6 +4,7 @@ import float8
 registers = [0] * 16
 pc = 0
 ir = 0
+outputs = []
 
 #pc nin gösterdiği adresteki komutu ir a koyup pc yi iki arttıracam.
 #Bir sonraki komuta geçmesi için iki arttırıyorum.
@@ -116,6 +117,28 @@ def decode(ir, memory):
         r = (ir >> 8) & 0xF
         s = ir & 0xF
         memory.write(registers[s], registers[r])
+
+    elif opcode == 0xF:
+        r = (ir >> 8) & 0xF
+        x = ir & 0xF
+        val = registers[r]
+        if x == 0:
+            outputs.append(f"{val:02X}")
+        elif x == 1:
+            signed_val = val if val < 128 else val - 256
+            outputs.append(str(signed_val))
+        elif x == 2:
+            outputs.append(chr(val))
+        elif x == 3:
+            #float8.py dosyasındaki çevirme fonksiyonunu  çağırır
+            if hasattr(float8,"decode"):
+                outputs.append(str(float8.decode(val)))
+            elif hasattr(float8,"to_float"):
+                outputs.append(str(float8.to_float(val)))
+            else:
+                outputs.append(str(float8.float8_to_float(val)))
+        else:
+            return "INVALID INSTRUCTION"                              
     
     return halt
 
@@ -215,6 +238,7 @@ def run(memory, start=0):
     registers = [0] * 16
     step_count = 0
     trace = []
+    outputs = []
     while True:
         komut_adresi = pc 
         ir = fetch(memory)
@@ -251,11 +275,11 @@ def run(memory, start=0):
 
         trace.append(f"{step_count:>4} {komut_adresi:02X} {ir:04X} {disassemble(ir)} | {degisen}{tasma_bilgisi}")
         if durum == "INVALID INSTRUCTION":
-            return "INVALID INSTRUCTION", komut_adresi, step_count, trace, registers.copy()
+            return "INVALID INSTRUCTION", komut_adresi, step_count, trace, registers.copy(),outputs.copy()
         if durum == "FLOAT OVERFLOW":
-            return "FLOAT OVERFLOW", komut_adresi, step_count, trace, registers.copy()
+            return "FLOAT OVERFLOW", komut_adresi, step_count, trace, registers.copy(),outputs.copy()
         if durum is True:
-            return "HALT", komut_adresi, step_count, trace, registers.copy()
+            return "HALT", komut_adresi, step_count, trace, registers.copy(),outputs.copy()
         if step_count >= 1000:
-            return "STEP LIMIT REACHED", komut_adresi, step_count, trace, registers.copy()
+            return "STEP LIMIT REACHED", komut_adresi, step_count, trace, registers.copy(),outputs.copy()
         

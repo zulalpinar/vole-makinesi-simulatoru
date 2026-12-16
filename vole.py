@@ -30,8 +30,10 @@ if "--start" in sys.argv:
         print("Geçersiz başlangım adresi")
         sys.exit()     
 before_mem=mem.cells.copy()
-reason,stop_pc,steps,trace_lines,regs = cpu.run(mem,start)
+reason,stop_pc,steps,trace_lines,regs,outputs = cpu.run(mem,start)
 print("OUTPUT:")
+for out in outputs:
+    print(out)
 
 if trace:
     print("TRACE:")
