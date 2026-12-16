@@ -1,0 +1,142 @@
+TEST PROGRAMLARI VE ELLE HESAPLANAN BEKLENEN SONUÇLAR
+
+1. A ROLÜ – BELLEK YÜKLEYİCİ TESTİ
+
+Test adı: test_yukleyici_dogru
+
+Kod:
+m = memory()
+errors = m.load(["00: 2005", "02: 07"])
+
+
+Elle hesaplama:
+İlk satırdaki 2005 değeri iki bayta ayrılır.
+Bellek[00] = 20
+Bellek[01] = 05
+İkinci satırdaki 07 değeri Bellek[02] adresine yazılır.
+Hata oluşmadığı için errors boş liste olur.
+
+
+Beklenen sonuç:
+errors = []
+memory[0] = 0x20
+memory[1] = 0x05
+memory[2] = 0x07
+
+
+2. A ROLÜ – BELLEK ÜZERİNE YAZMA TESTİ
+
+Test adı: test_uzerine_yaz
+
+Kod:
+m = memory()
+m.write(0, 1)
+m.write(0, 2)
+
+
+Elle hesaplama:
+1. İlk işlemde 0 adresine 1 yazılır.
+2. İkinci işlemde aynı adrese 2 yazılır.
+3. Son yazılan değer önceki değerin üzerine geçer.
+
+
+Beklenen sonuç:
+memory[0] = 2
+
+
+3. B ROLÜ – ADD VE TAŞMA TESTİ
+
+Test adı: test_add_overflow
+
+Program:
+LOAD R1, 7F
+LOAD R2, 01
+ADD R3, R1, R2
+HALT
+
+
+Elle hesaplama:
+R1 = 7F = 127
+R2 = 01 = 1
+127 + 1 = 128
+128 sayısının 8 bitlik gösterimi 80 olur.
+İşaretli sayı sisteminde 127 + 1 işlemi taşma oluşturur.
+
+
+Beklenen sonuç:
+R1 = 0x7F
+R2 = 0x01
+R3 = 0x80
+Durum = HALT
+Trace = OVERFLOW
+
+
+4. B ROLÜ – KOŞULLU ATLAMA TESTİ
+
+Test adı: test_jump_kosul_saglanmazsa
+
+Program:
+LOAD R1, 05
+JUMP R1, 08
+LOAD R2, 09
+HALT
+LOAD R2, 07
+HALT
+
+
+Elle hesaplama:
+R1 = 05 olur.
+R0 başlangıçta 00'dır.
+R1, R0'a eşit olmadığı için atlama gerçekleşmez.
+Program sıradaki komuta devam eder.
+R2 = 09 olur.
+HALT komutu çalışır.
+
+
+Beklenen sonuç:
+R1 = 0x05
+R2 = 0x09
+Durum = HALT
+
+
+5. C ROLÜ – FLOAT8 TOPLAMA TESTİ
+
+Test adı: test_yarim_artı_yarım
+
+Kod:
+self.assertEqual(add(0x48, 0x48), 0x58)
+
+
+Elle hesaplama:
+0x48 değeri 0.5 sayısını temsil eder.
+0.5 + 0.5 = 1.0
+Float8 gösteriminde 1.0 değeri 0x58 olur.
+
+
+Beklenen sonuç:
+add(0x48, 0x48) = 0x58
+
+
+6. C ROLÜ – FLOAT8 TAŞMA TESTİ
+
+Test adı: test_tasma
+
+Kod:
+with self.assertRaises(FloatOverflow):
+    add(0x7F, 0x7F)
+
+
+Elle hesaplama:
+0x7F değeri 7.5 sayısını temsil eder.
+7.5 + 7.5 = 15.0
+Bu sonuç Float8 biçiminde temsil edilebilen üst sınırı aşar.
+Bu nedenle FloatOverflow hatası beklenir.
+
+
+Beklenen sonuç:
+add(0x7F, 0x7F)
+FloatOverflow hatası
+
+
+
+Toplam 6 test seçilmiştir. Her rol için 2 test bulunmaktadır. Beklenen sonuçlar kodlar incelenerek elle hesaplanmıştır.
