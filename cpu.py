@@ -1,3 +1,5 @@
+import float8
+
 #ilk önce 16 tane register a başlangıç değeri verdim.
 registers = [0] * 16
 pc = 0
@@ -17,16 +19,34 @@ def fetch(memory):
     return ir
 
 #decode komutun ne olduğunu anlamaya çalışır.
-def decode(ir):
+def decode(ir, memory):
     global pc 
     halt = False
     opcode = ir >> 12
 
     if opcode == 0:
-        return True
+        return "INVALID INSTRUCTION"
+
+    # Bellekteki değeri R yazmacına yükle (LOAD)
+    elif opcode == 1:
+        r = (ir >> 8) & 0xF
+        address = ir & 0xFF
+        registers[r] = memory.read(address)
+
+    # Komuttaki adres değerini R yazmacına yükle (LOAD)
+    elif opcode == 2:
+        r = (ir >> 8) & 0xF
+        value = ir & 0xFF
+        registers[r] = value
+
+    # R yazmacındaki değeri belleğe kaydet (STORE)
+    elif opcode == 3:
+        r = (ir >> 8) & 0xF
+        address = ir & 0xFF
+        memory.write(address, registers[r])
 
     #r yazmacını s yazmacına kopyaladım(Move)
-    if opcode == 4:
+    elif opcode == 4:
         r = (ir >> 4) & 0xF
         s = ir & 0xF
         registers[s] = registers[r]
@@ -37,6 +57,16 @@ def decode(ir):
         s = (ir >> 4) & 0xF
         t = ir & 0xF
         registers[r] = (registers[s] + registers[t]) & 0xFF
+
+    elif opcode == 6:
+        r = (ir >> 8) & 0xF
+        s = (ir >> 4) & 0xF
+        t = ir & 0xF
+        try:
+            registers[r] = float8.add(registers[s], registers[t])
+
+        except float8.FloatOverflow:
+            return("FLOAT OVERFLOW")
 
     #s ve t yazmacına OR işlemi uygulayacam sonucu r yazmacına kaydedecem.
     elif opcode == 7:
@@ -75,7 +105,21 @@ def decode(ir):
 
     #kodu durdururması için olan komut.(HALT)       
     elif opcode == 0xC:
-        halt = True 
+        if ir == 0xC000:
+            halt = True 
+        else:
+            return "INVALID INSTRUCTION"
+
+    elif opcode == 0xD:
+        r = (ir >> 8) & 0xF
+        s = ir & 0xF
+        registers[r] = memory.read(registers[s])
+
+    elif opcode == 0xE:
+        r = (ir >> 8) & 0xF
+        s = ir & 0xF
+        memory.write(registers[s], registers[r])
+    
     return halt
 
 #Komutları sayı olarak okur, okunur yazıya çevirir, trace çıktısında gösterilir.
@@ -146,12 +190,12 @@ def disassemble(ir):
         return "HALT" 
 
     elif opcode == 0xD:
-        r = (ir >> 4) & 0xF
+        r = (ir >> 8) & 0xF
         s = ir & 0xF
         return f"LOAD R{r:X} <- [R{s:X}]"
 
     elif opcode == 0xE:
-        r = (ir >> 4) & 0xF
+        r = (ir >> 8) & 0xF
         s = ir & 0xF
         return f"STORE [R{s:X}] <- R{r:X}"
 
@@ -159,8 +203,11 @@ def disassemble(ir):
         r = (ir >> 8) & 0xF
         x = ir & 0xF
         modlar = ["hex", "signed", "char", "float"]
+        if x > 3:
+            return "INVALID INSTRUCTION"
+        
         return f"OUT R{r:X} as {modlar[x]}"
-
+       
     return"INVALID INSTRUCTION"
         
     
@@ -175,8 +222,9 @@ def run(memory, start=0):
         komut_adresi = pc 
         ir = fetch(memory)
         onceki_registers = registers.copy()
-        halt = decode(ir)
-        step_count += 1
+        durum = decode(ir, memory)
+        step_count += 1 
+        
         degisen_registers = []
 
         for i in range(16):
@@ -199,31 +247,18 @@ def run(memory, start=0):
             b = b if b < 128 else b - 256
             sonuc = sonuc if sonuc < 128 else sonuc - 256
 
-        if (a >= 0 and b >= 0 and sonuc < 0) or (a < 0 and b < 0 and sonuc >= 0):
-            tasma = True
+            if (a >= 0 and b >= 0 and sonuc < 0) or (a < 0 and b < 0 and sonuc >= 0):
+                tasma = True
 
         tasma_bilgisi = " | OVERFLOW" if tasma else "" 
 
-        trace.append(f"{step_count:>4} {komut_adresi:02X} {ir:04X}" f"{disassemble(ir)} | {degisen}{tasma_bilgisi}")
-        if ir >> 12 == 0:
+        trace.append(f"{step_count:>4} {komut_adresi:02X} {ir:04X} {disassemble(ir)} | {degisen}{tasma_bilgisi}")
+        if durum == "INVALID INSTRUCTION":
             return "INVALID INSTRUCTION", komut_adresi, step_count, trace, registers.copy()
-        if halt:
+        if durum == "FLOAT OVERFLOW":
+            return "FLOAT OVERFLOW", komut_adresi, step_count, trace, registers.copy()
+        if durum is True:
             return "HALT", komut_adresi, step_count, trace, registers.copy()
         if step_count >= 1000:
             return "STEP LIMIT REACHED", komut_adresi, step_count, trace, registers.copy()
         
-        
-
-
-
-
-
-    
-
-        
-
-
-
-
-            
-            
