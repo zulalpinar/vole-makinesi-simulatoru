@@ -105,11 +105,8 @@ def decode(ir, memory):
 
     #kodu durdururması için olan komut.(HALT)       
     elif opcode == 0xC:
-        if ir == 0xC000:
             halt = True 
-        else:
-            return "INVALID INSTRUCTION"
-
+        
     elif opcode == 0xD:
         r = (ir >> 8) & 0xF
         s = ir & 0xF
@@ -208,7 +205,7 @@ def disassemble(ir):
         
         return f"OUT R{r:X} as {modlar[x]}"
        
-    return"INVALID INSTRUCTION"
+    return "INVALID INSTRUCTION"
         
     
 def run(memory, start=0):

@@ -211,5 +211,14 @@ class TestCPU(unittest.TestCase):
         self.assertEqual(result[4][2], 0xAB)
         self.assertEqual(mem.read(0x20), 0xCD)
 
+    def test_halt_any_operand(self):
+        mem = memory()
+        mem.write(0, 0xC1)
+        mem.write(1, 0x23)
+
+        result = cpu.run(mem, 0)
+
+        self.assertEqual(result[0], "HALT")
+
 if __name__ == "__main__":
     unittest.main()
