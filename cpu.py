@@ -233,7 +233,7 @@ def disassemble(ir):
     
 def run(memory, start=0):
     global pc
-    global registers
+    global registers,outputs
     pc = start 
     registers = [0] * 16
     step_count = 0
